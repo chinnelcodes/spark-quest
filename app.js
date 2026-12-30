@@ -44,10 +44,14 @@ function trailStrip(){const p=trailPts(),ch=chapterAt(p),nx=CHAPTERS[ch+1],c=CHA
   return `<div class="stops">${CHAPTERS.map((x,k)=>`<span class="${k<=ch?'got':''}">${x.icon}</span>`).join('')}</div>
 <div class="bar"><i style="width:${pct}%;background:var(--good)"></i></div>
 <p class="small mute">${nx?`${(nx.at-p).toLocaleString()} trail steps to ${nx.place} ${nx.icon}`:'You reached the summit! 🎉'}</p>`}
-function storyCard(){if(!S.storyOn)return '';const ch=chapterAt(trailPts()),c=CHAPTERS[ch],sq=c.side;
-  return `<div class="card story"><p class="small mute">📖 The Spark Trail · Chapter ${ch+1} of ${CHAPTERS.length}</p><h2>${c.icon} ${c.place}</h2><p>${c.text}</p>
-${sq?(S.story[ch]?`<p class="small">✅ Side quest done: ${sq.label}</p>`:big('build',sq.key,'✨ Side quest',sq.label+' · optional, +40 XP','📜')):''}
-${trailStrip()}<p class="small mute">Every step you log and every workout you finish moves you along. Side quests are optional bonuses. Turn the story off in Settings.</p></div>`}
+function sceneCard(ch,opts={}){const c=CHAPTERS[ch],sq=c.side,nx=CHAPTERS[ch+1],p=trailPts();
+  const pct=nx?Math.max(0,Math.min(100,Math.round((p-c.at)/(nx.at-c.at)*100))):100;
+  return `<div class="nightcard"><div class="scenebox">${sceneSVG(ch,opts.uid)}<span class="chip">${opts.label||`Chapter ${ch+1} of ${CHAPTERS.length}`}</span></div>
+<div class="nightbody"><h2>${c.place}</h2><p class="storytext">${c.text}</p>
+${opts.compact?'':`${sq?(S.story[ch]?`<p class="small sqdone">✅ Side quest done: ${sq.label}</p>`:`<button class="sidequest" data-a="build" data-v="${sq.key}"><span><b>Side quest · +40 XP</b><span>${sq.label}</span></span><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg></button>`):''}
+<div class="row nowrap"><div class="bar" style="flex:1"><i style="width:${pct}%;background:var(--good)"></i></div><span class="small mute">${pct}%</span></div>
+<p class="small mute">${nx?`Next stop: <b class="ink">${nx.place}</b> · ${(nx.at-p).toLocaleString()} trail steps`:'You reached the summit! 🎉'}</p>`}</div></div>`}
+function storyCard(){if(!S.storyOn)return '';return sceneCard(chapterAt(trailPts()),{uid:'h'})}
 const storyNow=()=>{const ch=chapterAt(trailPts()),c=CHAPTERS[ch];return{ch,c,ready:c.side&&!S.story[ch]}};
 function stepsCard(){const t=S.steps[day()],n=t?t.n:0,g=t?t.goal:stepGoal(),left=g-n;
   return `<div class="card"><div class="row"><h2>👟 Steps</h2><b>${n.toLocaleString()} / ${g.toLocaleString()}</b></div><div class="bar"><i style="width:${Math.min(100,n/g*100)}%;background:var(--good)"></i></div>
@@ -172,7 +176,7 @@ ${big('build','neckrelax','Tension melt','Neck, shoulders and chest','💆')}${b
 
 /* ---------- workouts ---------- */
 const AREAS={legs:'Legs & glutes',upper:'Upper body',core:'Core & back',mobility:'Mobility'};
-const ok=x=>!S.benched.includes(x.id)&&(x.need||[]).every(n=>S.have[n]);
+const ok=x=>!S.benched.includes(x.id)&&(x.need||[]).every(n=>S.have[n]!==false);
 const usable=a=>EX.filter(x=>x.area===a&&ok(x));
 // least recently done first, so things rotate
 function choose(area,n,not=[]){
@@ -400,7 +404,7 @@ function endScreen(){
   const names=W.done.map(id=>EX.find(x=>x.id===id)).filter(Boolean);
   return `<div class="center"><h1>${W.relog?'Your last workout':W.calm?'Saved what you did':'Quest complete! 🎉'}</h1><div class="timer">+${W.xp} XP</div>
 ${W.bonus?'<p><b>Daily goal bonus included!</b></p>':''}${W.up?`<p><b>LEVEL UP! You are now a ${levelInfo().title}.</b></p>`:''}
-${W.fresh.map(f=>`<p>🏅 New badge: <b>${f}</b></p>`).join('')}${W.side?`<p>📜 Side quest complete! <b>+40 XP</b></p>`:''}</div>${W.chap!=null&&W.chap!==undefined?`<div class="card story"><p class="small mute">📖 New chapter unlocked!</p><h2>${CHAPTERS[W.chap].icon} ${CHAPTERS[W.chap].place}</h2><p>${CHAPTERS[W.chap].text}</p></div>`:''}<div class="center"><p class="mute">${pick(['You kept a promise to yourself.','That counted. Every single rep.','Stronger than you were this morning.','See? You can do this.'])}</p></div>
+${W.fresh.map(f=>`<p>🏅 New badge: <b>${f}</b></p>`).join('')}${W.side?`<p>📜 Side quest complete! <b>+40 XP</b></p>`:''}</div>${W.chap!=null&&W.chap!==undefined?sceneCard(W.chap,{uid:'e',compact:true,label:'📖 New chapter unlocked!'}):''}<div class="center"><p class="mute">${pick(['You kept a promise to yourself.','That counted. Every single rep.','Stronger than you were this morning.','See? You can do this.'])}</p></div>
 ${logCard()}
 <div class="card"><h2>Back and knee check</h2><div class="chips">${btn('feel','Feel fine',W.feel==='ok'?'on':'','ok')}${btn('feel','Something hurt',W.feel==='bad'?'on':'','bad')}</div>
 ${W.feel==='bad'?`<p class="small">Tap a move to rest it. If pain is sharp or lingers into tomorrow, check with a physio or doctor.</p>${names.map(x=>btn('bench',(S.benched.includes(x.id)?'Resting: ':'Rest ')+x.name,'wide',x.id)).join('<p></p>')||'<p class="small">Ease off the pace next time.</p>'}`:''}</div>
@@ -442,7 +446,7 @@ function settings(){
 <li><b>Calculate Statistics</b>: Sum.</li>
 <li><b>Copy to Clipboard</b>.</li></ol><p class="small">Name it “Spark Steps” and add it to your Home Screen. Tap it, open Spark Quest, then tap Paste copied steps. Compare the first result with the Health app.</p>
 <p class="small">For nudges, turn on Stand reminders in the Watch’s Activity settings.</p></div>
-<div class="card"><h2>Equipment handy</h2><div class="chips">${[['chair','Chair'],['band','Bands'],['db','Dumbbells']].map(([k,l])=>btn('have',(S.have[k]?'✅ ':'⬜ ')+l,'',k)).join('')}</div><p></p>${btn('sound','Sounds: '+(S.sound?'on':'off'),'wide')}</div>
+<div class="card"><h2>Equipment handy</h2><div class="chips">${[['chair','Chair'],['band','Bands'],['db','Dumbbells'],['floor','Floor / mat']].map(([k,l])=>btn('have',(S.have[k]!==false?'✅ ':'⬜ ')+l,'',k)).join('')}</div><p></p>${btn('sound','Sounds: '+(S.sound?'on':'off'),'wide')}</div>
 <div class="card"><h2>When to stop</h2>${SAFETY}</div>
 <div class="card"><h2>Resting moves</h2>${S.benched.map(id=>{const x=EX.find(e=>e.id===id);return x?btn('bench','Bring back: '+x.name,'wide',id):''}).join('<p></p>')||'<p class="small mute">None.</p>'}</div>
 <div class="card"><h2>⏰ Reminders</h2><p class="small">In the iPhone Reminders app, add “Spark time ✨” at 2 or 3 times a day, repeating daily. Tie each to something you already do, like your morning coffee or lunch.</p></div>
@@ -499,7 +503,7 @@ const A={
   yesteps(){addSteps($('#steps').value,addDays(day(),-1))},
   paste(){if(!navigator.clipboard?.readText){toast('Type your steps in the box instead');return}
     navigator.clipboard.readText().then(t=>{addSteps(t,day(),true);render()}).catch(()=>toast('Paste was blocked. Type the number instead'))},
-  have(v){S.have[v]=!S.have[v];save()},
+  have(v){S.have[v]=S.have[v]===false;save()},
   sound(){S.sound=!S.sound;save()},
   storytoggle(){S.storyOn=!S.storyOn;save()},
   export(){copy(JSON.stringify(S),'Backup copied')},

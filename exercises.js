@@ -5,6 +5,11 @@ const P=(o,base=STAND)=>Object.assign({},base,o);
 const CHAIR='M52 140H96M54 140V182M94 140V182M54 140V88';
 const WALL='M168 20V182', COUNTER='M140 108H186M180 108V182';
 const BED='M8 176H192';
+const MAT='M10 182H190';
+const FLOOR='Getting down: lower yourself using a sturdy chair, with a cushion under your knees if you pass through kneeling.';
+const PRONE={h:[52,166],s:[72,170],p:[118,172],k:[146,174],a:[172,175],t:[178,166],e:[44,172],w:[18,171],k2:[146,175],a2:[172,176],e2:[44,173],w2:[18,172]};
+const SIDE={h:[36,158],s:[58,164],p:[104,168],k:[128,150],a:[150,168],t:[158,170],k2:[128,154],a2:[150,170],e:[44,176],w:[30,160]};
+const PLANK={h:[48,136],s:[62,148],e:[62,176],w:[88,176],p:[112,152],k:[138,161],a:[164,170],t:[170,178]};
 const LIE={h:[30,162],s:[52,166],p:[100,166],k:[128,128],a:[150,170],t:[164,170],e:[72,170],w:[94,170]};
 const SIT=P({h:[82,62],s:[82,84],p:[78,134],k:[122,136],a:[122,178],t:[136,180],e:[88,110],w:[108,128]});
 
@@ -117,6 +122,32 @@ const EX=[
  cues:['Getting down: sit on the bed edge, lower onto your side, lift your legs, roll onto your back in one piece. Reverse to get up.','Rest your calves on two or three pillows.','Let your back sink. Breathe out longer than in.'],
  easy:'Use one pillow under your knees.',
  poses:[P({k:[126,130],a:[164,146],t:[172,134],e:[72,170],w:[94,170]},LIE),P({s:[52,164],k:[126,130],a:[164,146],t:[172,134],e:[74,170],w:[98,170]},LIE)],prop:BED+'M142 156H180V174H142Z'},
+// ---- Floor moves (lying or sitting on a mat; no kneeling, no jumping) ----
+{id:'superman',name:'Gentle superman',area:'core',need:['floor'],
+ cues:[FLOOR,'Lie face down, arms reaching forward, forehead on a folded towel.','Lift one arm and the opposite leg a few centimetres. Hold 2 seconds, lower, switch.','Squeeze your glutes; keep your neck long and eyes on the floor.'],
+ easy:'Lift only the arm, or only the leg.',
+ poses:[PRONE,P({e:[44,163],w:[18,156],k:[146,167],a:[172,161],t:[180,154]},PRONE)],prop:MAT},
+{id:'twist',name:'Seated twist (gentle Russian twist)',area:'core',need:['floor'],
+ cues:[FLOOR,'Sit tall on the mat, knees bent, both feet flat on the floor.','Lean back just a little, hands together at your chest.','Turn your shoulders slowly side to side, small and even both ways.'],
+ easy:'Sit fully upright, or lean on a wall.',
+ poses:[P({h:[86,104],s:[90,128],p:[102,176],k:[134,150],a:[152,176],t:[166,178],e:[110,138],w:[122,130]}),P({h:[80,105],s:[86,129],p:[102,176],k:[134,150],a:[152,176],t:[166,178],e:[96,146],w:[106,142]})],prop:MAT},
+{id:'clam',name:'Side-lying clamshell',area:'legs',need:['floor'],each:true,
+ cues:[FLOOR,'Lie on your side, knees bent, head resting on your arm.','Keep your feet together and lift your top knee.','Don’t let your hips roll back. Lower slowly. Swap halfway.'],
+ easy:'Make the lift smaller.',
+ poses:[SIDE,P({k:[120,132]},SIDE)],prop:MAT},
+{id:'sideleg',name:'Side-lying leg raise',area:'legs',need:['floor'],each:true,
+ cues:[FLOOR,'Lie on your side with your bottom knee bent for balance.','Top leg straight, toes pointing forward.','Lift it to hip height, lower for 3 counts. Swap halfway.'],
+ easy:'Lift lower, or bend the top knee slightly.',
+ poses:[P({k:[132,168],a:[160,170],t:[166,163],k2:[124,176],a2:[146,176]},SIDE),P({k:[130,152],a:[156,138],t:[162,131],k2:[124,176],a2:[146,176]},SIDE)],prop:MAT},
+{id:'plank',name:'Forearm plank',area:'core',need:['floor'],hold:true,
+ cues:[FLOOR,'Forearms on the mat under your shoulders, legs straight out behind, on your toes.','Make one straight line from head to heels. Breathe.','Hold for short bursts; rest whenever you need to.'],
+ easy:'Do it standing, with forearms on a counter.',
+ poses:[PLANK,P({p:[110,150],k:[136,159]},PLANK)],prop:MAT},
+{id:'prone_y',name:'Lying Y raise',area:'upper',need:['floor'],
+ cues:[FLOOR,'Lie face down, arms overhead in a Y, thumbs up.','Lift your arms a few centimetres by squeezing your shoulder blades.','Lower slowly. Chest and feet stay down.'],
+ easy:'Bend your elbows into a W shape.',
+ poses:[PRONE,P({h:[52,163],e:[46,164],w:[22,157]},PRONE)],prop:MAT},
+
 ];
 
 // Form guide: what to watch out for, and the search used for video demos.
@@ -147,4 +178,10 @@ neck:['gentle upper trapezius neck stretch',['Pulling your head with your hand.'
 shrug:['shoulder rolls relaxation exercise',['Forcing big circles.','Holding your breath at the top.','Poking your chin forward.']],
 chest:['doorway chest stretch one arm proper form',['Arching your lower back.','Twisting hard away from the arm.','Pinching at the front of the shoulder: lower your elbow.','Tingling in the hand: stop.']],
 rest:['constructive rest position legs on pillows',['Twisting as you get down or up.','Numbness in the legs: change position.','Sitting up too fast afterwards.']],
+superman:['gentle superman exercise beginner alternating',['Lifting high and arching your lower back.','Cranking your neck up to look forward.','Holding your breath.','Any pinching in your back: make it smaller or skip it.']],
+twist:['seated russian twist beginner feet down no weight',['Rounding or slumping your back.','Twisting fast or far, or swinging a weight. Keep it small and even both ways.','Feet lifting off the floor.','Back pain: skip it. The band anti-twist press trains the same muscles without twisting.']],
+clam:['side lying clamshell proper form',['Hips rolling backward as the knee opens.','Feet coming apart.','Rushing the reps.']],
+sideleg:['side lying hip abduction leg raise form',['Rolling backward or forward.','Toes turning up to the ceiling.','Swinging the leg higher than your hip.']],
+plank:['forearm plank beginner form',['Hips sagging, which strains your lower back.','Hips piked high.','Holding your breath. Short holds with good form beat long sloppy ones.']],
+prone_y:['prone Y raise lying form',['Shrugging your shoulders up to your ears.','Lifting your chest and arching your back.','Lifting too fast.']],
 };
