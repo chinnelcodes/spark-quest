@@ -1,5 +1,5 @@
-const CACHE='sparkquest-v7';
-const FILES=['./','index.html','styles.css','app.js','exercises.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const CACHE='sparkquest-v11';
+const FILES=['./','index.html','styles.css','app.js','exercises.js','story.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('sparkquest-')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 // Network first so updates arrive; cache when offline.
